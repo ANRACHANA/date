@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>កម្មវិធីដាក់កាលបរិច្ឆេទលើរូបភាព (DD/MM/YYYY H:M AM/PM)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=JetBrains+Mono:wght@500;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Moul&family=Noto+Sans+Khmer:wght@500;700&family=Oswald:wght@600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --border: #e2e8f0;
+      --font-body: 'Kantumruy Pro', system-ui, -apple-system, sans-serif;
+      --font-title: 'Moul', 'Kantumruy Pro', serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 14.5px;
+      line-height: 1.75;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap { max-width: 1280px; margin: 24px auto; padding: 0 16px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, .04);
+      margin-bottom: 16px;
+    }
+
+    .brand-title {
+      margin: 0 0 6px;
+      font-family: var(--font-title);
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1.85;
+      color: var(--ink);
+    }
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button, .btn-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      cursor: pointer;
+      transition: background .15s, border-color .15s, transform .08s;
+    }
+
+    button:hover, .btn-label:hover { background: #f8fafc; border-color: #cbd5e1; }
+    button:active, .btn-label:active { transform: translateY(1px); }
+
+    button.primary, .btn-label.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.primary:hover, .btn-label.primary:hover { background: #115e59; }
+
+    button.dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+    button.dark:hover { background: #1e293b; }
+    button.danger { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+    button.danger:hover { background: #fee2e2; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+
+    .dropzone {
+      margin-top: 14px;
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 15px;
+      text-align: center;
+      color: var(--muted);
+      background: #f8fafc;
+      line-height: 1.8;
+      transition: .15s;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.6;
+      color: #334155;
+    }
+
+    input, select {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      font-family: var(--font-body);
+      font-size: 13px;
+      line-height: 1.5;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    input[type="color"] { padding: 3px; height: 38px; cursor: pointer; }
+    input:focus, select:focus { outline: 2px solid rgba(15, 118, 110, .2); border-color: var(--accent); }
+
+    .color-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .preset-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .preset-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .stats { font-size: 13px; color: var(--muted); font-weight: 600; line-height: 1.7; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+
+    .item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .thumb-wrap {
+      position: relative;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #0f172a;
+      cursor: zoom-in;
+    }
+    .thumb-wrap canvas { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; display: block; }
+    .thumb-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, .75);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .path { font-size: 12px; color: var(--muted); line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-actions { display: flex; gap: 6px; }
+    .item-actions input { flex: 1; min-width: 0; font-size: 12px; padding: 6px 8px; }
+    .item-actions button { padding: 6px 11px; font-size: 12.5px; }
+
+    .progress { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 12px; display: none; }
+    .progress > div { height: 100%; width: 0%; background: var(--accent); transition: width .15s; }
+
+    /* Lightbox / Zoom Viewer */
+    .lightbox { position: fixed; inset: 0; background: rgba(2, 6, 23, .93); z-index: 1000; display: none; flex-direction: column; color: #fff; }
+    .lightbox.open { display: flex; }
+    .lb-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(15, 23, 42, .88); border-bottom: 1px solid rgba(255, 255, 255, .12); }
+    .lb-title { font-size: 13.5px; font-weight: 600; max-width: 440px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lb-controls button { background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .22); padding: 6px 12px; font-size: 12.5px; }
+    .lb-controls button.active { background: var(--accent); border-color: var(--accent); }
+    .lb-stage { position: relative; flex: 1; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: grab; user-select: none; touch-action: none; }
+    .lb-stage.dragging { cursor: grabbing; }
+    .lb-canvas { max-width: 92vw; max-height: 78vh; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); transform-origin: center center; transition: transform .06s ease-out; }
+    .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(15, 23, 42, .75); color: #fff; border: 1px solid rgba(255, 255, 255, .24); width: 46px; height: 46px; border-radius: 999px; font-size: 22px; display: grid; place-items: center; cursor: pointer; }
+    .lb-nav.prev { left: 16px; }
+    .lb-nav.next { right: 16px; }
+    .lb-bottom { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; padding: 12px 16px; background: rgba(15, 23, 42, .88); border-top: 1px solid rgba(255, 255, 255, .12); }
+    .lb-bottom input { background: #0f172a; color: #fff; border-color: rgba(255, 255, 255, .25); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="top-row">
+        <div>
+          <h1 class="brand-title">ដាក់កាលបរិច្ឆេទលើរូបភាព</h1>
+          <div id="persistStatus" class="stats">រក្សាទុកស្វ័យប្រវត្តិ (Settings: localStorage • រូបភាព: IndexedDB)</div>
+        </div>
+        <div class="btn-group">
+          <label class="btn-label primary">
+            ជ្រើសរើស Folder
+            <input id="folderInput" type="file" webkitdirectory directory multiple accept="image/*" hidden />
+          </label>
+          <label class="btn-label">
+            ជ្រើសរើសរូបភាព
+            <input id="filesInput" type="file" multiple accept="image/*" hidden />
+          </label>
+          <button id="clearBtn" type="button">សម្អាតអេក្រង់</button>
+          <button id="clearDbBtn" class="danger" type="button">សម្អាត DB</button>
+        </div>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        អូស Folder ឬរូបភាពមកទម្លាក់ទីនេះ (រូបភាព និងម៉ោងនឹងត្រូវបានរក្សាទុកក្នុង IndexedDB ពេល Reload)
+      </div>
+
+      <div class="presets">
+        <span class="stats" style="margin-right:4px;">គំរូរហ័ស៖</span>
+        <button class="preset-chip" type="button" data-preset="iphone-frosted">iPhone Frosted Pill</button>
+        <button class="preset-chip" type="button" data-preset="iphone-minimal">iPhone Minimal Stroke</button>
+        <button class="preset-chip" type="button" data-preset="android-watermark">Android Camera Watermark</button>
+        <button class="preset-chip" type="button" data-preset="android-field">Android GPS / Field Card</button>
+        <button class="preset-chip" type="button" data-preset="amber-alert">QC Alert (លឿង/ខ្មៅ)</button>
+        <button class="preset-chip" type="button" data-preset="khmer-report">របាយការណ៍ខ្មែរ (លេខខ្មែរ)</button>
+      </div>
+
+      <div class="controls">
+        <label class="field">
+          កាលបរិច្ឆេទ និងម៉ោងលំនាំដើម
+          <input id="defaultDt" type="datetime-local" />
+        </label>
+        <label class="field">
+          កំណត់ចំណាំ / ផ្នែក / ទីតាំង
+          <input id="extraText" type="text" placeholder="ឧ. ផ្នែកបោកគក់ / Line 2" />
+        </label>
+        <label class="field">
+          Font សម្រាប់ Date &amp; Time
+          <select id="stampFont">
+            <option value='"Kantumruy Pro", sans-serif'>Kantumruy Pro (ខ្មែរ + ឡាតាំង)</option>
+            <option value='"Noto Sans Khmer", sans-serif'>Noto Sans Khmer (ស្មើស្អាត)</option>
+            <option value='"Battambang", sans-serif'>Battambang (ផ្លូវការ)</option>
+            <option value='"JetBrains Mono", monospace'>JetBrains Mono (លេខស្មើ / Code)</option>
+            <option value='"Space Grotesk", sans-serif'>Space Grotesk (iPhone Modern)</option>
+            <option value='"Oswald", sans-serif'>Oswald (ដិតខ្ពស់ / Alert)</option>
+          </select>
+        </label>
+        <label class="field">
+          ទម្រង់ Date &amp; Time
+          <select id="dtFormat">
+            <option value="dmy-12" selected>DD/MM/YYYY H:M AM/PM</option>
+            <option value="dmy-hm">DD-MM-YYYY HH:MM</option>
+            <option value="dmy-hms">DD-MM-YYYY HH:MM:SS</option>
+            <option value="ymd-hm">YYYY-MM-DD HH:MM</option>
+            <option value="km-full">ថ្ងៃទី DD ខែ MM ឆ្នាំ YYYY • HH:MM</option>
+            <option value="date-only">តែកាលបរិច្ឆេទ (DD-MM-YYYY)</option>
+          </select>
+        </label>
+        <label class="field">
+          ប្រព័ន្ធលេខ
+          <select id="numeralMode">
+            <option value="latin">លេខឡាតាំង (0123456789)</option>
+            <option value="khmer">លេខខ្មែរ (០១២៣៤៥៦៧៨៩)</option>
+          </select>
+        </label>
+        <label class="field">
+          រចនាប័ទ្ម Stamp (App Style)
+          <select id="stampStyle">
+            <option value="iphone-pill">iPhone Frosted Pill</option>
+            <option value="android-corner">Android Camera Corner</option>
+            <option value="android-card">Android Field Card</option>
+            <option value="bar">បន្ទះពេញទទឹង (Bar)</option>
+            <option value="accent">មានបន្ទាត់ពណ៌ខាងឆ្វេង (Accent)</option>
+            <option value="outline">គ្មានផ្ទៃ (Text + Stroke)</option>
+          </select>
+        </label>
+        <label class="field">
+          ទីតាំងដាក់អក្សរ
+          <select id="position">
+            <option value="br">ក្រោមស្តាំ</option>
+            <option value="bl">ក្រោមឆ្វេង</option>
+            <option value="tr">លើស្តាំ</option>
+            <option value="tl">លើឆ្វេង</option>
+          </select>
+        </label>
+        <label class="field">
+          ពណ៌អក្សរ &amp; លេខ
+          <div class="color-row">
+            <input id="textColor" type="color" value="#ffffff" />
+            <select id="textColorPreset" title="ជ្រើសពណ៌រហ័ស">
+              <option value="#ffffff">ស</option>
+              <option value="#fde047">លឿង</option>
+              <option value="#5eead4">បៃតងខ្ចី</option>
+              <option value="#fda4af">ផ្កាឈូក</option>
+              <option value="#0f172a">ខ្មៅ</option>
+            </select>
+          </div>
+        </label>
+        <label class="field">
+          ពណ៌ផ្ទៃខាងក្រោយ
+          <div class="color-row">
+            <input id="bgColor" type="color" value="#0f172a" />
+            <select id="bgOpacity">
+              <option value="0.62">ថ្លា iOS (38%)</option>
+              <option value="0.78">ថ្លា Android (22%)</option>
+              <option value="0.92">ដិត 92%</option>
+              <option value="0">គ្មានផ្ទៃ</option>
+            </select>
+          </div>
+        </label>
+        <label class="field">
+          ពណ៌ Accent / Border
+          <input id="accentColor" type="color" value="#14b8a6" />
+        </label>
+        <label class="field">
+          ទំហំអក្សរ (%)
+          <input id="fontScale" type="number" value="3.2" min="1.5" max="8" step="0.2" />
+        </label>
+      </div>
+
+      <div class="top-row" style="margin-top:14px;">
+        <div class="btn-group">
+          <button id="applyAllBtn" type="button">អនុវត្តម៉ោងលំនាំដើមទាំងអស់</button>
+          <button id="exifBtn" type="button">ទាញ EXIF ម៉ោងដើម (JPEG)</button>
+        </div>
+        <div class="btn-group">
+          <button id="exportZipBtn" class="dark" type="button" disabled>ទាញយកទាំងអស់ជា ZIP</button>
+        </div>
+      </div>
+      <div id="progressBar" class="progress"><div id="progressFill"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div id="statsText" class="stats">មិនទាន់មានរូបភាព (0)</div>
+        <div class="btn-group">
+          <select id="folderFilter"><option value="__ALL__">គ្រប់ Folder</option></select>
+          <input id="searchInput" type="search" placeholder="ស្វែងរកឈ្មោះ file..." />
+        </div>
+      </div>
+      <div id="grid" class="grid"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox / Zoom Viewer -->
+  <div id="lightbox" class="lightbox" aria-modal="true" role="dialog">
+    <div class="lb-top">
+      <div id="lbTitle" class="lb-title">មើលរូបភាព</div>
+      <div class="lb-controls btn-group">
+        <button id="zoomOutBtn" type="button">-</button>
+        <button id="zoomResetBtn" type="button">100%</button>
+        <button id="zoomInBtn" type="button">+</button>
+        <button id="zoomFitBtn" class="active" type="button">សមនឹងអេក្រង់</button>
+        <button id="lbCloseBtn" type="button">បិទ (Esc)</button>
+      </div>
+    </div>
+    <div id="lbStage" class="lb-stage">
+      <button id="lbPrevBtn" class="lb-nav prev" type="button" aria-label="រូបភាពមុន">&lsaquo;</button>
+      <canvas id="lbCanvas" class="lb-canvas"></canvas>
+      <button id="lbNextBtn" class="lb-nav next" type="button" aria-label="រូបភាពបន្ទាប់">&rsaquo;</button>
+    </div>
+    <div class="lb-bottom">
+      <input id="lbDtInput" type="datetime-local" />
+      <button id="lbSaveBtn" class="primary" type="button">រក្សាទុក JPG</button>
+      <span id="lbCounter" class="stats" style="color:#cbd5e1;">0 / 0</span>
+    </div>
+  </div>
+
+  <script>
+    const IMAGE_EXTS = /\.(jpe?g|png|webp)$/i;
+    const KHMER_DIGITS = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+    const SETTINGS_KEY = 'kh_photo_timestamp_settings_v3';
+    const DB_NAME = 'kh_photo_timestamp_db';
+    const STORE_NAME = 'photos';
+
+    const records = [];
+    let filteredRecords = [];
+    let dbPromise = null;
+
+    const folderInput = document.getElementById('folderInput');
+    const filesInput = document.getElementById('filesInput');
+    const dropzone = document.getElementById('dropzone');
+    const persistStatus = document.getElementById('persistStatus');
+    const defaultDt = document.getElementById('defaultDt');
+    const extraText = document.getElementById('extraText');
+    const stampFontSel = document.getElementById('stampFont');
+    const dtFormatSel = document.getElementById('dtFormat');
+    const numeralModeSel = document.getElementById('numeralMode');
+    const stampStyleSel = document.getElementById('stampStyle');
+    const positionSel = document.getElementById('position');
+    const textColorInput = document.getElementById('textColor');
+    const textColorPreset = document.getElementById('textColorPreset');
+    const bgColorInput = document.getElementById('bgColor');
+    const bgOpacitySel = document.getElementById('bgOpacity');
+    const accentColorInput = document.getElementById('accentColor');
+    const fontScaleInput = document.getElementById('fontScale');
+    const folderFilter = document.getElementById('folderFilter');
+    const searchInput = document.getElementById('searchInput');
+    const grid = document.getElementById('grid');
+    const statsText = document.getElementById('statsText');
+    const exportZipBtn = document.getElementById('exportZipBtn');
+    const progressBar = document.getElementById('progressBar');
+    const progressFill = document.getElementById('progressFill');
+
+    const lightbox = document.getElementById('lightbox');
+    const lbStage = document.getElementById('lbStage');
+    const lbCanvas = document.getElementById('lbCanvas');
+    const lbTitle = document.getElementById('lbTitle');
+    const lbCounter = document.getElementById('lbCounter');
+    const lbDtInput = document.getElementById('lbDtInput');
+    const lbSaveBtn = document.getElementById('lbSaveBtn');
+    const lbPrevBtn = document.getElementById('lbPrevBtn');
+    const lbNextBtn = document.getElementById('lbNextBtn');
+    const lbCloseBtn = document.getElementById('lbCloseBtn');
+    const zoomInBtn = document.getElementById('zoomInBtn');
+    const zoomOutBtn = document.getElementById('zoomOutBtn');
+    const zoomResetBtn = document.getElementById('zoomResetBtn');
+    const zoomFitBtn = document.getElementById('zoomFitBtn');
+
+    let lbIndex = -1, scale = 1, fitMode = true, panX = 0, panY = 0, dragging = false, dragStartX = 0, dragStartY = 0;
+
+    function openDb() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'relPath' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return dbPromise;
+    }
+
+    async function saveRecordToDb(rec) {
+      try {
+        const db = await openDb();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put({
+          relPath: rec.relPath, folder: rec.folder, name: rec.file.name,
+          type: rec.file.type || 'image/jpeg', blob: rec.file,
+          dt: rec.dt, exifDt: rec.exifDt || null, updatedAt: Date.now()
+        });
+      } catch (_) {}
+    }
+
+    async function clearDb() {
+      const db = await openDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const req = tx.objectStore(STORE_NAME).clear();
+        req.onsuccess = resolve; req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadRecordsFromDb() {
+      try {
+        const db = await openDb();
+        const rows = await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []); req.onerror = () => reject(req.error);
+        });
+        for (const row of rows) {
+          if (!row.blob) continue;
+          const url = URL.createObjectURL(row.blob);
+          const img = new Image();
+          await new Promise(res => { img.onload = res; img.src = url; });
+          URL.revokeObjectURL(url);
+          const file = new File([row.blob], row.name || row.relPath.split('/').pop(), { type: row.type || row.blob.type || 'image/jpeg' });
+          records.push({ file, relPath: row.relPath, folder: row.folder || '', img, canvas: document.createElement('canvas'), dt: row.dt || defaultDt.value, exifDt: row.exifDt || null });
+        }
+        if (rows.length) {
+          persistStatus.textContent = `បានផ្ទុកឡើងវិញ ${rows.length} រូបភាពពី IndexedDB (មិនបាត់ពេល Reload)`;
+        }
+      } catch (_) {}
+    }
+
+    function saveSettings() {
+      const data = {
+        defaultDt: defaultDt.value, extraText: extraText.value, stampFont: stampFontSel.value,
+        dtFormat: dtFormatSel.value, numeralMode: numeralModeSel.value, stampStyle: stampStyleSel.value,
+        position: positionSel.value, textColor: textColorInput.value, bgColor: bgColorInput.value,
+        bgOpacity: bgOpacitySel.value, accentColor: accentColorInput.value, fontScale: fontScaleInput.value
+      };
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(data)); } catch (_) {}
+    }
+
+    function loadSettings() {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      defaultDt.value = now.toISOString().slice(0, 16);
+
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d.defaultDt) defaultDt.value = d.defaultDt;
+        if (typeof d.extraText === 'string') extraText.value = d.extraText;
+        if (d.stampFont) stampFontSel.value = d.stampFont;
+        if (d.dtFormat) dtFormatSel.value = d.dtFormat;
+        if (d.numeralMode) numeralModeSel.value = d.numeralMode;
+        if (d.stampStyle) stampStyleSel.value = d.stampStyle;
+        if (d.position) positionSel.value = d.position;
+        if (d.textColor) textColorInput.value = d.textColor;
+        if (d.bgColor) bgColorInput.value = d.bgColor;
+        if (d.bgOpacity) bgOpacitySel.value = d.bgOpacity;
+        if (d.accentColor) accentColorInput.value = d.accentColor;
+        if (d.fontScale) fontScaleInput.value = d.fontScale;
+        textColorPreset.value = ['#ffffff', '#fde047', '#5eead4', '#fda4af', '#0f172a'].includes(textColorInput.value)
+          ? textColorInput.value : '#ffffff';
+      } catch (_) {}
+    }
+
+    function toKhmerDigits(str) { return str.replace(/\d/g, d => KHMER_DIGITS[Number(d)]); }
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const r = parseInt(clean.slice(0, 2), 16) || 0;
+      const g = parseInt(clean.slice(2, 4), 16) || 0;
+      const b = parseInt(clean.slice(4, 6), 16) || 0;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function formatDt(val) {
+      if (!val) return '';
+      const [d, t = ''] = val.split('T');
+      if (!d) return '';
+      const [y, m, day] = d.split('-');
+      const [hh = '00', mm = '00', ss = '00'] = t.split(':');
+      const hour24 = parseInt(hh, 10) || 0;
+      const period = hour24 >= 12 ? 'PM' : 'AM';
+      const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+
+      let out = '';
+      switch (dtFormatSel.value) {
+        case 'dmy-12': out = `${day}/${m}/${y} ${hour12}:${mm} ${period}`; break;
+        case 'dmy-hm': out = `${day}-${m}-${y} ${hh}:${mm}`; break;
+        case 'dmy-hms': out = `${day}-${m}-${y} ${hh}:${mm}:${ss}`; break;
+        case 'ymd-hm': out = `${y}-${m}-${day} ${hh}:${mm}`; break;
+        case 'km-full': out = `ថ្ងៃទី ${day} ខែ ${m} ឆ្នាំ ${y} • ${hh}:${mm}`; break;
+        case 'date-only': out = `${day}-${m}-${y}`; break;
+        default: out = `${day}/${m}/${y} ${hour12}:${mm} ${period}`; break;
+      }
+      return numeralModeSel.value === 'khmer' ? toKhmerDigits(out) : out;
+    }
+
+    function parseExifDateTimeLocal(buffer) {
+      const view = new DataView(buffer);
+      if (view.byteLength < 12 || view.getUint16(0, false) !== 0xFFD8) return null;
+      let offset = 2;
+      while (offset + 4 < view.byteLength) {
+        const marker = view.getUint16(offset, false);
+        const size = view.getUint16(offset + 2, false);
+        if (marker === 0xFFE1) {
+          const exifStr = String.fromCharCode(view.getUint8(offset + 4), view.getUint8(offset + 5), view.getUint8(offset + 6), view.getUint8(offset + 7));
+          if (exifStr === 'Exif') {
+            const tiffStart = offset + 10;
+            const little = view.getUint16(tiffStart, false) === 0x4949;
+            const ifd0Offset = view.getUint32(tiffStart + 4, little);
+            const dt = findExifDateInIfd(view, tiffStart, tiffStart + ifd0Offset, little);
+            if (dt) return dt;
+          }
+        }
+        if (size < 2) break;
+        offset += 2 + size;
+      }
+      return null;
+    }
+
+    function findExifDateInIfd(view, tiffStart, ifdStart, little) {
+      if (ifdStart + 2 > view.byteLength) return null;
+      const entries = view.getUint16(ifdStart, little);
+      for (let i = 0; i < entries; i++) {
+        const entryOffset = ifdStart + 2 + i * 12;
+        if (entryOffset + 12 > view.byteLength) break;
+        const tag = view.getUint16(entryOffset, little);
+        if (tag === 0x8769) {
+          const subOffset = tiffStart + view.getUint32(entryOffset + 8, little);
+          const subDt = findExifDateInIfd(view, tiffStart, subOffset, little);
+          if (subDt) return subDt;
+        }
+        if (tag === 0x9003 || tag === 0x0132) {
+          const count = view.getUint32(entryOffset + 4, little);
+          const valOffset = count <= 4 ? entryOffset + 8 : tiffStart + view.getUint32(entryOffset + 8, little);
+          if (valOffset + 19 <= view.byteLength) {
+            let s = '';
+            for (let c = 0; c < 19; c++) s += String.fromCharCode(view.getUint8(valOffset + c));
+            const m = s.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2})/);
+            if (m) return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}`;
+          }
+        }
+      }
+      return null;
+    }
+
+    function drawOnCanvas(img, canvas, dt) {
+      const ctx = canvas.getContext('2d');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      ctx.drawImage(img, 0, 0);
+
+      const dtStr = formatDt(dt);
+      const extra = extraText.value.trim();
+      const label = [dtStr, extra].filter(Boolean).join(' | ');
+      if (!label) return;
+
+      const minDim = Math.min(canvas.width, canvas.height);
+      const fontSize = Math.max(18, Math.round(minDim * (parseFloat(fontScaleInput.value || 3.2) / 100)));
+      const stampFont = stampFontSel.value;
+      ctx.font = `700 ${fontSize}px ${stampFont}`;
+
+      const textW = ctx.measureText(label).width;
+      const textH = Math.round(fontSize * 1.35);
+      const padX = Math.round(fontSize * 0.58);
+      const padY = Math.round(fontSize * 0.36);
+      const margin = Math.round(minDim * 0.022);
+      const style = stampStyleSel.value;
+      const pos = positionSel.value;
+      const textColor = textColorInput.value;
+      const bgAlpha = parseFloat(bgOpacitySel.value);
+      const bgRgba = hexToRgba(bgColorInput.value, bgAlpha);
+      const accentColor = accentColorInput.value;
+
+      if (style === 'bar') {
+        const barH = textH + padY * 2;
+        const barY = pos.startsWith('t') ? 0 : canvas.height - barH;
+        if (bgAlpha > 0) { ctx.fillStyle = bgRgba; ctx.fillRect(0, barY, canvas.width, barH); }
+        ctx.fillStyle = accentColor;
+        ctx.fillRect(0, pos.startsWith('t') ? barH - 4 : barY, canvas.width, 4);
+        const textX = pos.endsWith('r') ? canvas.width - textW - margin : margin;
+        ctx.fillStyle = textColor; ctx.textBaseline = 'top';
+        ctx.fillText(label, textX, barY + padY * 0.85);
+        return;
+      }
+
+      if (style === 'android-card') {
+        const lines = [dtStr, extra].filter(Boolean);
+        const lineH = Math.round(fontSize * 1.35);
+        const maxW = Math.max(...lines.map(l => ctx.measureText(l).width));
+        const cardW = maxW + padX * 2 + Math.round(fontSize * 0.35);
+        const cardH = lines.length * lineH + padY * 2;
+        let x = pos.endsWith('l') ? margin : canvas.width - cardW - margin;
+        let y = pos.startsWith('t') ? margin : canvas.height - cardH - margin;
+        if (bgAlpha > 0) { ctx.fillStyle = bgRgba; ctx.beginPath(); ctx.roundRect(x, y, cardW, cardH, Math.round(fontSize * 0.24)); ctx.fill(); }
+        ctx.fillStyle = accentColor; ctx.fillRect(x, y, Math.max(6, Math.round(fontSize * 0.22)), cardH);
+        ctx.textBaseline = 'top';
+        lines.forEach((line, i) => {
+          ctx.fillStyle = i === 0 ? textColor : accentColor;
+          ctx.fillText(line, x + padX + Math.round(fontSize * 0.22), y + padY * 0.8 + i * lineH);
+        });
+        return;
+      }
+
+      const boxW = textW + padX * 2, boxH = textH + padY * 2;
+      let x = pos.endsWith('l') ? margin : canvas.width - boxW - margin;
+      let y = pos.startsWith('t') ? margin : canvas.height - boxH - margin;
+
+      if (style === 'iphone-pill' && bgAlpha > 0) {
+        ctx.save(); ctx.fillStyle = bgRgba; ctx.beginPath(); ctx.roundRect(x, y, boxW, boxH, boxH / 2); ctx.fill();
+        ctx.lineWidth = Math.max(1.5, fontSize * 0.05); ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.stroke(); ctx.restore();
+      } else if (style === 'android-corner' && bgAlpha > 0) {
+        ctx.fillStyle = bgRgba; ctx.beginPath(); ctx.roundRect(x, y, boxW, boxH, Math.round(fontSize * 0.2)); ctx.fill();
+      } else if (style === 'accent') {
+        if (bgAlpha > 0) { ctx.fillStyle = bgRgba; ctx.beginPath(); ctx.roundRect(x, y, boxW, boxH, Math.round(fontSize * 0.16)); ctx.fill(); }
+        ctx.fillStyle = accentColor; ctx.fillRect(x, y, Math.max(6, Math.round(fontSize * 0.22)), boxH);
+      }
+
+      ctx.textBaseline = 'top';
+      if (style === 'outline' || bgAlpha === 0) {
+        ctx.lineWidth = Math.max(3, Math.round(fontSize * 0.15));
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+        ctx.strokeText(label, x + padX, y + padY * 0.85);
+      }
+      ctx.fillStyle = textColor;
+      ctx.fillText(label, x + padX, y + padY * 0.85);
+    }
+
+    function drawRecord(rec) { drawOnCanvas(rec.img, rec.canvas, rec.dt); }
+    function saveRecordJpg(rec) {
+      drawRecord(rec);
+      const a = document.createElement('a');
+      a.download = rec.file.name.replace(/\.[^.]+$/, '') + '_stamped.jpg';
+      a.href = rec.canvas.toDataURL('image/jpeg', 0.95);
+      a.click();
+    }
+
+    function rebuildFolderFilter() {
+      const folders = [...new Set(records.map(r => r.folder))].sort();
+      const current = folderFilter.value;
+      folderFilter.innerHTML = '<option value="__ALL__">គ្រប់ Folder</option>' +
+        folders.map(f => `<option value="${f.replace(/"/g, '&quot;')}">${f || '(ថតដើម)'}</option>`).join('');
+      folderFilter.value = folders.includes(current) ? current : '__ALL__';
+    }
+
+    function renderGrid() {
+      const fVal = folderFilter.value;
+      const q = searchInput.value.trim().toLowerCase();
+      filteredRecords = records.filter(r =>
+        (fVal === '__ALL__' || r.folder === fVal) &&
+        (!q || r.relPath.toLowerCase().includes(q))
+      );
+
+      grid.innerHTML = '';
+      filteredRecords.forEach((rec, idx) => {
+        const card = document.createElement('div');
+        card.className = 'item';
+
+        const thumbWrap = document.createElement('div');
+        thumbWrap.className = 'thumb-wrap';
+        thumbWrap.title = 'ចុចដើម្បីបើកមើល និង Zoom';
+        thumbWrap.addEventListener('click', () => openLightbox(idx));
+
+        const badge = document.createElement('span');
+        badge.className = 'thumb-badge';
+        badge.textContent = 'Zoom';
+        thumbWrap.append(rec.canvas, badge);
+
+        const pathEl = document.createElement('div');
+        pathEl.className = 'path';
+        pathEl.title = rec.relPath;
+        pathEl.textContent = rec.relPath;
+
+        const actions = document.createElement('div');
+        actions.className = 'item-actions';
+
+        const dtInput = document.createElement('input');
+        dtInput.type = 'datetime-local';
+        dtInput.value = rec.dt;
+        dtInput.addEventListener('input', () => {
+          rec.dt = dtInput.value;
+          drawRecord(rec);
+          saveRecordToDb(rec);
+          if (lightbox.classList.contains('open') && filteredRecords[lbIndex] === rec) {
+            lbDtInput.value = rec.dt;
+            drawOnCanvas(rec.img, lbCanvas, rec.dt);
+          }
+        });
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.textContent = 'រក្សាទុក';
+        saveBtn.addEventListener('click', () => saveRecordJpg(rec));
+
+        actions.append(dtInput, saveBtn);
+        card.append(thumbWrap, pathEl, actions);
+        grid.append(card);
+        drawRecord(rec);
+      });
+
+      statsText.textContent = `បង្ហាញ ${filteredRecords.length} / សរុប ${records.length} រូបភាព`;
+      exportZipBtn.disabled = records.length === 0;
+    }
+
+    function applyTransform() {
+      lbCanvas.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+      zoomResetBtn.textContent = `${Math.round(scale * 100)}%`;
+      zoomFitBtn.classList.toggle('active', fitMode);
+    }
+
+    function setZoom(nextScale, isFit = false) {
+      fitMode = isFit;
+      scale = Math.max(0.25, Math.min(8, nextScale));
+      if (scale <= 1) { panX = 0; panY = 0; }
+      applyTransform();
+    }
+
+    function openLightbox(idx) {
+      if (!filteredRecords.length) return;
+      lbIndex = (idx + filteredRecords.length) % filteredRecords.length;
+      const rec = filteredRecords[lbIndex];
+      lbTitle.textContent = rec.relPath;
+      lbCounter.textContent = `${lbIndex + 1} / ${filteredRecords.length}`;
+      lbDtInput.value = rec.dt;
+      drawOnCanvas(rec.img, lbCanvas, rec.dt);
+      panX = 0; panY = 0; setZoom(1, true);
+      lightbox.classList.add('open');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      dragging = false;
+      lbStage.classList.remove('dragging');
+    }
+
+    lbCloseBtn.addEventListener('click', closeLightbox);
+    lbPrevBtn.addEventListener('click', () => openLightbox(lbIndex - 1));
+    lbNextBtn.addEventListener('click', () => openLightbox(lbIndex + 1));
+    zoomInBtn.addEventListener('click', () => setZoom(scale * 1.25, false));
+    zoomOutBtn.addEventListener('click', () => setZoom(scale / 1.25, false));
+    zoomResetBtn.addEventListener('click', () => { panX = 0; panY = 0; setZoom(1, false); });
+    zoomFitBtn.addEventListener('click', () => { panX = 0; panY = 0; setZoom(1, true); });
+
+    lbStage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      setZoom(scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15), false);
+    }, { passive: false });
+
+    lbStage.addEventListener('mousedown', (e) => {
+      if (e.target.closest('button') || scale <= 1) return;
+      dragging = true; dragStartX = e.clientX - panX; dragStartY = e.clientY - panY;
+      lbStage.classList.add('dragging');
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      panX = e.clientX - dragStartX; panY = e.clientY - dragStartY; applyTransform();
+    });
+    window.addEventListener('mouseup', () => { dragging = false; lbStage.classList.remove('dragging'); });
+
+    lbDtInput.addEventListener('input', () => {
+      const rec = filteredRecords[lbIndex];
+      if (!rec) return;
+      rec.dt = lbDtInput.value;
+      drawRecord(rec);
+      drawOnCanvas(rec.img, lbCanvas, rec.dt);
+      saveRecordToDb(rec);
+      const cardInputs = grid.querySelectorAll('.item-actions input');
+      if (cardInputs[lbIndex]) cardInputs[lbIndex].value = rec.dt;
+    });
+
+    lbSaveBtn.addEventListener('click', () => {
+      const rec = filteredRecords[lbIndex];
+      if (rec) saveRecordJpg(rec);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') openLightbox(lbIndex - 1);
+      if (e.key === 'ArrowRight') openLightbox(lbIndex + 1);
+      if (e.key === '+' || e.key === '=') setZoom(scale * 1.25, false);
+      if (e.key === '-') setZoom(scale / 1.25, false);
+      if (e.key === '0') { panX = 0; panY = 0; setZoom(1, true); }
+    });
+
+    document.querySelectorAll('.preset-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.preset;
+        if (p === 'iphone-frosted') {
+          stampStyleSel.value = 'iphone-pill'; stampFontSel.value = '"Space Grotesk", sans-serif'; textColorInput.value = '#ffffff'; bgColorInput.value = '#111827'; bgOpacitySel.value = '0.62'; accentColorInput.value = '#38bdf8'; numeralModeSel.value = 'latin';
+        } else if (p === 'iphone-minimal') {
+          stampStyleSel.value = 'outline'; stampFontSel.value = '"Space Grotesk", sans-serif'; textColorInput.value = '#ffffff'; bgOpacitySel.value = '0'; numeralModeSel.value = 'latin';
+        } else if (p === 'android-watermark') {
+          stampStyleSel.value = 'android-corner'; stampFontSel.value = '"JetBrains Mono", monospace'; textColorInput.value = '#ffffff'; bgColorInput.value = '#0f172a'; bgOpacitySel.value = '0.78'; accentColorInput.value = '#10b981';
+        } else if (p === 'android-field') {
+          stampStyleSel.value = 'android-card'; stampFontSel.value = '"Kantumruy Pro", sans-serif'; textColorInput.value = '#ffffff'; bgColorInput.value = '#0f172a'; bgOpacitySel.value = '0.92'; accentColorInput.value = '#14b8a6';
+        } else if (p === 'amber-alert') {
+          stampStyleSel.value = 'accent'; stampFontSel.value = '"Oswald", sans-serif'; textColorInput.value = '#fde047'; bgColorInput.value = '#18181b'; bgOpacitySel.value = '0.92'; accentColorInput.value = '#f59e0b';
+        } else if (p === 'khmer-report') {
+          stampStyleSel.value = 'iphone-pill'; stampFontSel.value = '"Noto Sans Khmer", sans-serif'; dtFormatSel.value = 'km-full'; numeralModeSel.value = 'khmer'; textColorInput.value = '#ffffff'; bgColorInput.value = '#0f172a'; bgOpacitySel.value = '0.78';
+        }
+        textColorPreset.value = ['#ffffff', '#fde047', '#5eead4', '#fda4af', '#0f172a'].includes(textColorInput.value) ? textColorInput.value : '#ffffff';
+        refreshAllStyles();
+      });
+    });
+
+    textColorPreset.addEventListener('change', () => { textColorInput.value = textColorPreset.value; refreshAllStyles(); });
+
+    function refreshAllStyles() {
+      saveSettings();
+      renderGrid();
+      if (lightbox.classList.contains('open') && filteredRecords[lbIndex]) {
+        const rec = filteredRecords[lbIndex];
+        drawOnCanvas(rec.img, lbCanvas, rec.dt);
+      }
+    }
+
+    async function addFiles(fileList) {
+      const items = Array.from(fileList).filter(f => IMAGE_EXTS.test(f.name));
+      for (const file of items) {
+        const relPath = (file.webkitRelativePath || file.name).replace(/^\/+/, '');
+        const parts = relPath.split('/');
+        const folder = parts.length > 1 ? parts.slice(0, -1).join('/') : '';
+
+        let exifDt = null;
+        try { exifDt = parseExifDateTimeLocal(await file.slice(0, 131072).arrayBuffer()); } catch (_) {}
+
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        await new Promise(res => { img.onload = res; img.src = url; });
+        URL.revokeObjectURL(url);
+
+        const rec = { file, relPath, folder, img, canvas: document.createElement('canvas'), dt: exifDt || defaultDt.value, exifDt };
+        const existingIdx = records.findIndex(r => r.relPath === relPath);
+        if (existingIdx >= 0) records[existingIdx] = rec;
+        else records.push(rec);
+        await saveRecordToDb(rec);
+      }
+      rebuildFolderFilter();
+      renderGrid();
+    }
+
+    folderInput.addEventListener('change', e => addFiles(e.target.files));
+    filesInput.addEventListener('change', e => addFiles(e.target.files));
+
+    dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault(); dropzone.classList.remove('dragover');
+      if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files);
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      records.length = 0; closeLightbox(); rebuildFolderFilter(); renderGrid();
+    });
+
+    document.getElementById('clearDbBtn').addEventListener('click', async () => {
+      await clearDb();
+      records.length = 0; closeLightbox(); rebuildFolderFilter(); renderGrid();
+      persistStatus.textContent = 'បានសម្អាតទិន្នន័យរូបភាពពី IndexedDB រួចរាល់';
+    });
+
+    document.getElementById('applyAllBtn').addEventListener('click', async () => {
+      saveSettings();
+      for (const r of records) { r.dt = defaultDt.value; await saveRecordToDb(r); }
+      renderGrid();
+    });
+
+    document.getElementById('exifBtn').addEventListener('click', async () => {
+      for (const r of records) { if (r.exifDt) { r.dt = r.exifDt; await saveRecordToDb(r); } }
+      renderGrid();
+    });
+
+    [
+      defaultDt, extraText, stampFontSel, dtFormatSel, numeralModeSel, stampStyleSel,
+      positionSel, textColorInput, bgColorInput, bgOpacitySel,
+      accentColorInput, fontScaleInput
+    ].forEach(el => el.addEventListener('input', refreshAllStyles));
+
+    folderFilter.addEventListener('change', renderGrid);
+    searchInput.addEventListener('input', renderGrid);
+
+    exportZipBtn.addEventListener('click', async () => {
+      if (!records.length) return;
+      const zip = new JSZip();
+      progressBar.style.display = 'block'; exportZipBtn.disabled = true;
+
+      for (let i = 0; i < records.length; i++) {
+        const rec = records[i];
+        drawRecord(rec);
+        const blob = await new Promise(res => rec.canvas.toBlob(res, 'image/jpeg', 0.95));
+        zip.file(rec.relPath.replace(/\.[^.]+$/, '') + '_stamped.jpg', blob);
+        progressFill.style.width = `${Math.round(((i + 1) / records.length) * 100)}%`;
+      }
+
+      const content = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(content);
+      a.download = 'photos_stamped.zip';
+      a.click();
+      URL.revokeObjectURL(a.href);
+
+      exportZipBtn.disabled = false;
+      setTimeout(() => { progressBar.style.display = 'none'; progressFill.style.width = '0%'; }, 1000);
+    });
+
+    loadSettings();
+    (document.fonts?.ready || Promise.resolve())
+      .then(() => loadRecordsFromDb())
+      .then(() => { rebuildFolderFilter(); renderGrid(); });
+  </script>
+</body>
+</html>
